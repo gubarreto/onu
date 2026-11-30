@@ -7,6 +7,7 @@
 -- Requer MySQL 8.0.16 ou mais novo (ou MariaDB 10.4+) para as regras CHECK.
 --
 -- Tabelas:
+--   usuario      voluntários que entram no sistema (login)  (entidade)
 --   doador       pessoas e empresas que doam                  (entidade)
 --   categoria    grupos de itens: alimento, higiene...        (entidade)
 --   item         catálogo do que a ONG recebe                 (entidade, 1:N com categoria)
@@ -23,6 +24,22 @@ SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS conectadoa;
 CREATE DATABASE conectadoa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE conectadoa;
+
+
+-- ---------------------------------------------------------------------
+-- usuario: voluntários que acessam o sistema (login com JWT)
+-- A senha nunca é guardada: só o hash bcrypt (60 caracteres).
+-- ---------------------------------------------------------------------
+CREATE TABLE usuario (
+  id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+  nome       VARCHAR(100) NOT NULL,
+  email      VARCHAR(100) NOT NULL UNIQUE,
+  senha_hash CHAR(60) NOT NULL,
+  criado_em  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  CONSTRAINT ck_usuario_nome  CHECK (CHAR_LENGTH(TRIM(nome)) >= 2),
+  CONSTRAINT ck_usuario_email CHECK (email LIKE '_%@_%._%')
+);
 
 
 -- ---------------------------------------------------------------------
