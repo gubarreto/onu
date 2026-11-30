@@ -1,32 +1,40 @@
-import './style.css'
+import "./style.css";
+import { lerNomeUsuario, lerToken, sair } from "./api.js";
+import { telaDoacoes } from "./pages/doacoes.js";
+import { telaDoadores } from "./pages/doadores.js";
+import { telaLogin } from "./pages/login.js";
 
-const app = document.querySelector('#app')
+const app = document.querySelector("#app");
 
-app.innerHTML = `
-  <main class="card">
-    <h1>ONU</h1>
-    <p class="sub">Projeto Integrador Extensionista II</p>
-    <p id="status" class="status">Consultando a API...</p>
-    <p id="hora" class="hora"></p>
-  </main>
-`
-
-const statusEl = document.querySelector('#status')
-const horaEl = document.querySelector('#hora')
-
-async function carregarStatus() {
-  try {
-    const resposta = await fetch('/api/health')
-    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`)
-    const dados = await resposta.json()
-    statusEl.textContent = `Status da API: ${dados.status}`
-    statusEl.classList.add('ok')
-    horaEl.textContent = `Data e hora: ${new Date(dados.hora).toLocaleString('pt-BR')}`
-  } catch (erro) {
-    statusEl.textContent = 'Status da API: indisponível'
-    statusEl.classList.add('erro')
-    horaEl.textContent = 'Confira se a API está rodando (npm run api).'
+function mostrarApp() {
+  app.innerHTML = `
+    <header class="topo">
+      <strong>ConectaDoa</strong>
+      <nav>
+        <button data-tela="doadores">Doadores</button>
+        <button data-tela="doacoes">Doações</button>
+      </nav>
+      <span class="usuario"></span>
+      <button id="sair" class="secundario">Sair</button>
+    </header>
+    <div id="conteudo"></div>
+  `;
+  app.querySelector(".usuario").textContent = lerNomeUsuario();
+  const conteudo = app.querySelector("#conteudo");
+  const telas = { doadores: telaDoadores, doacoes: telaDoacoes };
+  for (const botao of app.querySelectorAll("nav button")) {
+    botao.onclick = () => telas[botao.dataset.tela](conteudo);
   }
+  app.querySelector("#sair").onclick = () => {
+    sair();
+    iniciar();
+  };
+  telaDoadores(conteudo);
 }
 
-carregarStatus()
+function iniciar() {
+  if (lerToken()) mostrarApp();
+  else telaLogin(app, mostrarApp);
+}
+
+iniciar();
