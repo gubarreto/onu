@@ -24,7 +24,12 @@ async function requisicao(metodo, url, corpo) {
   const token = lerToken();
   if (token) opcoes.headers.Authorization = `Bearer ${token}`;
 
-  const resposta = await fetch(url, opcoes);
+  let resposta;
+  try {
+    resposta = await fetch(url, opcoes);
+  } catch {
+    throw new Error("Sem conexão com a API. Confira se 'pnpm run api' está rodando.");
+  }
   // Token expirado ou inválido: limpa a sessão e volta para a tela de login
   if (resposta.status === 401 && token && url !== "/api/auth/login") {
     sair();
@@ -33,7 +38,13 @@ async function requisicao(metodo, url, corpo) {
     return null;
   }
   if (resposta.status === 204) return null;
-  const dados = await resposta.json();
+  let dados;
+  try {
+    dados = await resposta.json();
+  } catch {
+    // Resposta vazia ou que não é JSON: normalmente a API está desligada
+    throw new Error("A API não respondeu. Confira se 'pnpm run api' está rodando no outro terminal.");
+  }
   if (!resposta.ok) throw new Error(dados.erro || `Erro ${resposta.status}`);
   return dados;
 }
